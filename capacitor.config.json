@@ -1,0 +1,13 @@
+{
+  "appId": "com.tecno.licensev3admin",
+  "appName": "TECNO License V3 Admin",
+  "webDir": "www",
+  "server": {
+    "url": "https://saman1967.github.io/TECNO-UNIVERSAL-LICENSE-V3-DASHBOARD/",
+    "cleartext": false,
+    "allowNavigation": [
+      "saman1967.github.io",
+      "sqoabafaryknxzfyjceo.supabase.co"
+    ]
+  }
+}
