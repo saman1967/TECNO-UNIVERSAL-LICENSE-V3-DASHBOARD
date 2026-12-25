@@ -1,0 +1,19 @@
+{
+  "name": "tecno-universal-license-v3-admin",
+  "version": "1.0.0",
+  "private": true,
+  "description": "TECNO Universal License V3 Admin Dashboard desktop and Android wrappers",
+  "main": "electron/main.cjs",
+  "scripts": {
+    "build:windows": "electron-builder --win portable",
+    "android:init": "npx cap add android",
+    "android:sync": "npx cap sync android"
+  },
+  "devDependencies": {
+    "@capacitor/android": "^7.4.3",
+    "@capacitor/cli": "^7.4.3",
+    "@capacitor/core": "^7.4.3",
+    "electron": "^36.4.0",
+    "electron-builder": "^26.0.12"
+  }
+}
