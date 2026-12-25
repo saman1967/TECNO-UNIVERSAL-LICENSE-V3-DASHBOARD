@@ -34,6 +34,26 @@ $("resetForm").addEventListener("submit",async e=>{e.preventDefault();$("savePas
 $("refresh").onclick=loadAll;$("reqSearch").oninput=renderRequests;$("licSearch").oninput=renderLicenses;$("reqFilter").onchange=loadRequests;$("licFilter").onchange=loadLicenses;
 $("reqTab").onclick=()=>{$("requestsPanel").classList.remove("hidden");$("licensesPanel").classList.add("hidden");};$("licTab").onclick=()=>{$("licensesPanel").classList.remove("hidden");$("requestsPanel").classList.add("hidden");};
 $("logout").onclick=async()=>{await sb.auth.signOut();show(null);};
-sb.auth.onAuthStateChange((event,session)=>{if(event==="PASSWORD_RECOVERY"||new URLSearchParams(location.search).get("mode")==="recovery")resetView();else show(session);});
-const {data:{session}}=await sb.auth.getSession();if(new URLSearchParams(location.search).get("mode")==="recovery"){if(session)resetView();else{$("loginError").textContent="Recovery session not detected. Open the newest recovery email link.";}}else show(session);
+sb.auth.onAuthStateChange((event,session)=>{if(event==="PASSWORD_RECOVERY")resetView();else if(new URLSearchParams(location.search).get("mode")!=="recovery")show(session);});
+async function restoreRecoverySession(){
+  const params=new URLSearchParams(location.search);
+  const hash=new URLSearchParams(location.hash.replace(/^#/,""));
+  if(hash.get("access_token")&&hash.get("refresh_token")){
+    const {error}=await sb.auth.setSession({access_token:hash.get("access_token"),refresh_token:hash.get("refresh_token")});
+    if(error)throw error;
+    history.replaceState({},document.title,location.pathname+"?mode=recovery");
+  }else if(params.get("code")){
+    const {error}=await sb.auth.exchangeCodeForSession(params.get("code"));
+    if(error)throw error;
+    history.replaceState({},document.title,location.pathname+"?mode=recovery");
+  }
+  const {data:{session},error}=await sb.auth.getSession();
+  if(error)throw error;
+  return session;
+}
+const recoveryMode=new URLSearchParams(location.search).get("mode")==="recovery";
+if(recoveryMode){
+  try{const recoverySession=await restoreRecoverySession();if(recoverySession)resetView();else $("resetMessage").textContent="Recovery link session expired or missing. Request a new password reset email and open its newest link in this same browser.";}
+  catch(err){$("resetMessage").textContent="Could not verify recovery link: "+err.message+". Request a new reset email and open its newest link in this browser.";}
+}else{const {data:{session}}=await sb.auth.getSession();show(session);}
 </script></body></html>
